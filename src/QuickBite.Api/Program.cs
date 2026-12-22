@@ -31,7 +31,10 @@ builder.Services.AddExceptionHandler<QuickBiteExceptionHandler>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "Preparing", not 1
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); // "Preparing", not 1
+        options.AllowInputFormatterExceptionMessages = false; // bad JSON -> generic message, no .NET type names leaked
+    });
 
 builder.Services.AddOpenApi();
 

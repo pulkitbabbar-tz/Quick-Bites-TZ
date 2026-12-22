@@ -2,9 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Application.Common;
+using QuickBite.Application.Menu;
+using QuickBite.Application.Restaurants;
 using QuickBite.Domain.Common;
 using QuickBite.Infrastructure.Persistence;
 using QuickBite.Infrastructure.Persistence.Repositories;
+using QuickBite.Infrastructure.Queries;
 
 namespace QuickBite.Infrastructure;
 
@@ -22,10 +25,15 @@ public static class DependencyInjection
         services.AddDbContext<QuickBiteDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<QuickBiteDbContext>());
 
+        // Write side: repositories (load entity -> call its method -> save).
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
+
+        // Read side: projection queries straight into DTOs.
+        services.AddScoped<IRestaurantQueries, RestaurantQueries>();
+        services.AddScoped<IMenuQueries, MenuQueries>();
 
         return services;
     }
