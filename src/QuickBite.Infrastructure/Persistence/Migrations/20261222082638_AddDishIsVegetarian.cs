@@ -10,6 +10,8 @@ namespace QuickBite.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Sprint 2 upgrade of a live database (US-15 AC2): ADD COLUMN with DEFAULT false.
+            // PostgreSQL fills every existing dish with false ("not vegetarian"); no row is rewritten or lost.
             migrationBuilder.AddColumn<bool>(
                 name: "IsVegetarian",
                 table: "Dishes",

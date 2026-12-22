@@ -80,7 +80,7 @@ public static class DbSeeder
 
         Order cancelled = Order.Place(neha.Id, coastalCurry,
             [new OrderLine(fishCurry.Id, 1)], allDishes, fee, now.AddDays(-2)); // 420 + 40
-        cancelled.Cancel(now.AddDays(-2).AddMinutes(3));
+        cancelled.Cancel("Ordered from the wrong restaurant", now.AddDays(-2).AddMinutes(3));
 
         Order preparing = Order.Place(asha.Id, dilliDarbar,
             [new OrderLine(paneerTikka.Id, 1), new OrderLine(gulabJamun.Id, 2)], allDishes, fee, now.AddDays(-1)); // 459 + 40

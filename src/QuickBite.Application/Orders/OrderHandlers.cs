@@ -76,20 +76,20 @@ public sealed class ChangeOrderStatusHandler(
     }
 }
 
-/// <summary>US-14: the customer cancels an order that has not started cooking.</summary>
+/// <summary>US-14: the customer cancels an order that has not started cooking. US-16: with a reason.</summary>
 public sealed class CancelOrderHandler(
     IOrderRepository orders,
     IUnitOfWork unitOfWork,
     TimeProvider clock,
     ILogger<CancelOrderHandler> logger)
 {
-    public async Task HandleAsync(int orderId, CancellationToken cancellationToken)
+    public async Task HandleAsync(int orderId, CancelOrderRequest request, CancellationToken cancellationToken)
     {
         Order order = await orders.GetByIdAsync(orderId, cancellationToken)
             ?? throw new NotFoundException("Order", orderId); // AC3
 
         OrderStatus from = order.Status;
-        order.Cancel(clock.GetUtcNow()); // AC2: 409 unless still Placed
+        order.Cancel(request.Reason, clock.GetUtcNow()); // US-14 AC2: 409 unless still Placed; US-16: reason + time stored
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.OrderStatusChanged(order.Id, from, order.Status);

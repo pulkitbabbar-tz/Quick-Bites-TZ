@@ -53,18 +53,21 @@ public sealed class OrdersController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>US-14: cancel the order. Only possible while it is still Placed.</summary>
+    /// <summary>US-14: cancel the order. Only possible while it is still Placed. US-16: a reason is required.</summary>
+    /// <response code="400">The reason is missing or longer than 250 characters.</response>
     /// <response code="409">The order is no longer Placed.</response>
     [HttpPost("{id:int}/cancel")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancel(
         int id,
+        CancelOrderRequest request,
         [FromServices] CancelOrderHandler handler,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(id, cancellationToken);
+        await handler.HandleAsync(id, request, cancellationToken);
         return NoContent();
     }
 }

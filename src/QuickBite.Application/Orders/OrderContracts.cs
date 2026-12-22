@@ -58,6 +58,13 @@ public sealed record ChangeOrderStatusRequest
     public OrderStatus? Status { get; init; }
 }
 
+/// <summary>US-14 + US-16 request: { "reason": "Ordered by mistake" }. Required from Sprint 2, max 250 characters.</summary>
+public sealed record CancelOrderRequest
+{
+    [Required, StringLength(Order.CancellationReasonMaxLength)]
+    public string Reason { get; init; } = string.Empty;
+}
+
 /// <summary>US-10 response and US-11 details: everything the customer ordered and paid.</summary>
 public sealed record OrderResponse(
     int Id,
@@ -71,7 +78,9 @@ public sealed record OrderResponse(
     IReadOnlyList<OrderItemResponse> Items,
     decimal Subtotal,
     decimal DeliveryFee,
-    decimal Total);
+    decimal Total,
+    string? CancellationReason,   // US-16 AC3: only set for orders cancelled from Sprint 2 onwards
+    DateTimeOffset? CancelledAt);
 
 public sealed record OrderItemResponse(
     int DishId,

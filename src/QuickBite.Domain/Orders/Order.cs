@@ -14,6 +14,7 @@ public sealed class Order : Entity
     public const int MaxDistinctDishes = 20;
     public const int MinQuantity = 1;
     public const int MaxQuantity = 10;
+    public const int CancellationReasonMaxLength = 250;
 
     private readonly List<OrderItem> _items = [];
 
@@ -35,6 +36,12 @@ public sealed class Order : Entity
 
     /// <summary>Subtotal + delivery fee: what the customer is charged.</summary>
     public decimal Total { get; private set; }
+
+    /// <summary>US-16 (Sprint 2): why the customer cancelled. Null for orders cancelled before Sprint 2 (AC4).</summary>
+    public string? CancellationReason { get; private set; }
+
+    /// <summary>US-16 (Sprint 2): when it was cancelled. Null for orders cancelled before Sprint 2 (AC4).</summary>
+    public DateTimeOffset? CancelledAt { get; private set; }
 
     public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
 
@@ -150,9 +157,14 @@ public sealed class Order : Entity
         StatusChangedAt = now; // US-13 AC4
     }
 
-    /// <summary>US-14: cancel. Only allowed while the restaurant has not started preparing it.</summary>
-    public void Cancel(DateTimeOffset now)
+    /// <summary>
+    /// US-14: cancel. Only allowed while the restaurant has not started preparing it.
+    /// US-16 (Sprint 2): a reason (max 250 characters) is now required and stored with the cancellation time.
+    /// </summary>
+    public void Cancel(string reason, DateTimeOffset now)
     {
+        string validReason = Guard.RequiredText(reason, "Cancellation reason", CancellationReasonMaxLength);
+
         if (Status != OrderStatus.Placed)
         {
             throw new ConflictException($"Order cannot be cancelled because it is already {Status}. Orders can only be cancelled while Placed.");
@@ -160,6 +172,8 @@ public sealed class Order : Entity
 
         Status = OrderStatus.Cancelled;
         StatusChangedAt = now;
+        CancellationReason = validReason;
+        CancelledAt = now;
     }
 
     /// <summary>The single step forward from a status, or null when there is none.</summary>

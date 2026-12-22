@@ -53,7 +53,7 @@ public sealed class OrderLifecycleTests
     {
         Order order = TestData.PlacedOrder();
 
-        order.Cancel(Later);
+        order.Cancel("Changed my mind", Later);
 
         Assert.Equal(OrderStatus.Cancelled, order.Status);
         Assert.Equal(Later, order.StatusChangedAt);
@@ -68,7 +68,7 @@ public sealed class OrderLifecycleTests
     {
         Order order = OrderIn(status);
 
-        ConflictException ex = Assert.Throws<ConflictException>(() => order.Cancel(Later));
+        ConflictException ex = Assert.Throws<ConflictException>(() => order.Cancel("Changed my mind", Later));
         Assert.Contains(status.ToString(), ex.Message);
     }
 
@@ -78,7 +78,7 @@ public sealed class OrderLifecycleTests
         Order order = TestData.PlacedOrder();
         if (status == OrderStatus.Cancelled)
         {
-            order.Cancel(TestData.Now);
+            order.Cancel("Changed my mind", TestData.Now);
             return order;
         }
 

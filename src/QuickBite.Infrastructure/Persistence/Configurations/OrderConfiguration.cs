@@ -19,6 +19,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.DeliveryFee).HasPrecision(10, 2);
         builder.Property(o => o.Total).HasPrecision(10, 2);
 
+        // Sprint 2 (US-16): nullable, so orders cancelled before the change stay valid with no reason or time.
+        builder.Property(o => o.CancellationReason).HasMaxLength(Order.CancellationReasonMaxLength);
+
         // Order history is permanent: Restrict means a restaurant or customer that still has orders
         // can never be deleted, so past orders are never erased.
         builder.HasOne<Customer>().WithMany().HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);

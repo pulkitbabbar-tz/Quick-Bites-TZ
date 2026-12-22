@@ -65,7 +65,7 @@ public sealed class OrderTrackingTests(QuickBiteApiFactory factory) : Integratio
         int customerId = await Api.RegisterCustomerAsync();
         int cancelled = await Api.PlaceOrderAndGetIdAsync(customerId, restaurantId, (dishId, 1));
         await Api.PlaceOrderAndGetIdAsync(customerId, restaurantId, (dishId, 1));
-        await Api.PostAsync($"/api/orders/{cancelled}/cancel", new { });
+        await Api.PostAsync($"/api/orders/{cancelled}/cancel", new { reason = "Changed my mind" });
 
         PagedResult<OrderSummary> history = await Api.GetAsync<PagedResult<OrderSummary>>(
             $"/api/customers/{customerId}/orders?status=Cancelled");
@@ -138,7 +138,7 @@ public sealed class OrderTrackingTests(QuickBiteApiFactory factory) : Integratio
     public async Task ChangeStatus_AfterCancelled_Returns409() // US-13 AC3
     {
         int orderId = await NewOrderAsync();
-        await Api.PostAsync($"/api/orders/{orderId}/cancel", new { });
+        await Api.PostAsync($"/api/orders/{orderId}/cancel", new { reason = "Changed my mind" });
 
         HttpResponseMessage response = await Api.PatchAsync($"/api/orders/{orderId}/status", new { status = "Preparing" });
 
@@ -173,7 +173,7 @@ public sealed class OrderTrackingTests(QuickBiteApiFactory factory) : Integratio
     {
         int orderId = await NewOrderAsync();
 
-        await (await Api.PostAsync($"/api/orders/{orderId}/cancel", new { })).ShouldBe(HttpStatusCode.NoContent);
+        await (await Api.PostAsync($"/api/orders/{orderId}/cancel", new { reason = "Changed my mind" })).ShouldBe(HttpStatusCode.NoContent);
 
         Assert.Equal(OrderStatus.Cancelled, (await Api.GetAsync<OrderResponse>($"/api/orders/{orderId}")).Status);
     }
@@ -184,7 +184,7 @@ public sealed class OrderTrackingTests(QuickBiteApiFactory factory) : Integratio
         int orderId = await NewOrderAsync();
         await Api.PatchAsync($"/api/orders/{orderId}/status", new { status = "Preparing" });
 
-        HttpResponseMessage response = await Api.PostAsync($"/api/orders/{orderId}/cancel", new { });
+        HttpResponseMessage response = await Api.PostAsync($"/api/orders/{orderId}/cancel", new { reason = "Changed my mind" });
 
         JsonElement problem = await response.ProblemAsync(HttpStatusCode.Conflict);
         Assert.Contains("Preparing", problem.GetProperty("detail").GetString());
@@ -193,7 +193,7 @@ public sealed class OrderTrackingTests(QuickBiteApiFactory factory) : Integratio
     [Fact]
     public async Task Cancel_UnknownOrder_Returns404() // US-14 AC3
     {
-        HttpResponseMessage response = await Api.PostAsync("/api/orders/987654/cancel", new { });
+        HttpResponseMessage response = await Api.PostAsync("/api/orders/987654/cancel", new { reason = "Changed my mind" });
 
         await response.ProblemAsync(HttpStatusCode.NotFound);
     }

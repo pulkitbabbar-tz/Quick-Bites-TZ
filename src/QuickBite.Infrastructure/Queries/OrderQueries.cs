@@ -33,7 +33,9 @@ internal sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
                     .ToList(),
                 o.Subtotal,
                 o.DeliveryFee,
-                o.Total))
+                o.Total,
+                o.CancellationReason,
+                o.CancelledAt))
             .FirstOrDefaultAsync(cancellationToken);
 
         return order ?? throw new NotFoundException("Order", orderId);
