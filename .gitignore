@@ -64,3 +64,4 @@ nunit-*.xml
 *.suo
 .DS_Store
 
+.docs
