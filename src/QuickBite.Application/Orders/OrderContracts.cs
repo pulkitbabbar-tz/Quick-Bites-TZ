@@ -25,6 +25,14 @@ public sealed record PlaceOrderRequest : IValidatableObject
     /// </summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        // A JSON body such as "items": [null] gets past the attribute checks (they only look at the list
+        // itself), so reject empty entries here before reading any item's fields.
+        if (Items.Any(i => i is null))
+        {
+            yield return new ValidationResult("Every item must have a dishId and a quantity; empty items are not allowed.", [nameof(Items)]);
+            yield break;
+        }
+
         // AC3: the same dish cannot appear twice; increase its quantity instead.
         List<int> duplicates = Items
             .GroupBy(i => i.DishId)

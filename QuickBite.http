@@ -318,6 +318,16 @@ Content-Type: {{json}}
   ]
 }
 
+### US-10 · An empty (null) item -> 400, not a server error
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "items": [ null ]
+}
+
 ### US-10 · Customer does not exist -> 404
 POST {{baseUrl}}/api/orders
 Content-Type: {{json}}
