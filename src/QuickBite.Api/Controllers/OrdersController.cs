@@ -6,7 +6,6 @@ namespace QuickBite.Api.Controllers;
 /// <summary>Orders: place (US-10), view (US-11), move forward (US-13), cancel (US-14).</summary>
 [ApiController]
 [Route("api/orders")]
-[Produces("application/json")]
 public sealed class OrdersController : ControllerBase
 {
     /// <summary>US-10: place an order with one restaurant.</summary>

@@ -7,7 +7,6 @@ namespace QuickBite.Api.Controllers;
 /// <summary>A restaurant's menu (US-05 to US-08). Dishes live under their restaurant in the URL.</summary>
 [ApiController]
 [Route("api/restaurants/{restaurantId:int}/dishes")]
-[Produces("application/json")]
 public sealed class DishesController : ControllerBase
 {
     /// <summary>US-05: add a dish. It is available by default.</summary>

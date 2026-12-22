@@ -8,7 +8,6 @@ namespace QuickBite.Api.Controllers;
 /// <summary>Customers (US-09) and their order history (US-12).</summary>
 [ApiController]
 [Route("api/customers")]
-[Produces("application/json")]
 public sealed class CustomersController : ControllerBase
 {
     /// <summary>US-09: sign up. The email must not already be registered, in any upper/lower case.</summary>

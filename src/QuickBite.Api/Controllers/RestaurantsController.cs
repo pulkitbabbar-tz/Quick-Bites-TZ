@@ -10,7 +10,6 @@ namespace QuickBite.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/restaurants")]
-[Produces("application/json")]
 public sealed class RestaurantsController : ControllerBase
 {
     /// <summary>US-01: onboard a restaurant. It starts closed.</summary>
