@@ -1,0 +1,519 @@
+### QuickBite API: every user story, success and failure cases.
+###
+### How to use:
+###   1. docker compose up -d --wait
+###   2. dotnet run --project src/QuickBite.Api      (applies migrations + sample data in Development)
+###   3. Run the requests top to bottom in VS Code (REST Client extension), Visual Studio or Rider.
+###
+### Ids below refer to the SAMPLE DATA loaded into a fresh database:
+###   Restaurants: 1 Spice Route (Bengaluru, open), 2 Dilli Darbar (Delhi, open),
+###                3 Coastal Curry House (Mumbai, open), 4 Midnight Momos (Bengaluru, CLOSED)
+###   Dishes:      1-4 Spice Route, 5-9 Dilli Darbar, 10-13 Coastal Curry (11 Prawn Rava Fry is UNAVAILABLE),
+###                14-16 Midnight Momos
+###   Customers:   1 Asha Verma, 2 Rohan Mehta, 3 Neha Kapoor
+###   Orders:      1 Delivered, 2 Cancelled, 3 Preparing, 4 Placed, 5 Delivered
+### Requests that create something capture the new id (# @name) so later requests can use it.
+
+@baseUrl = http://localhost:5080
+@json = application/json
+
+
+############################################################################
+### Sprint 1 · Part A: restaurants and menus
+############################################################################
+
+### US-01 · Onboard a restaurant -> 201 Created + Location header, starts closed
+# @name newRestaurant
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{json}}
+
+{
+  "name": "Tiffin Junction",
+  "city": "Pune"
+}
+
+### US-01 · Missing name, city missing -> 400 ValidationProblemDetails
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{json}}
+
+{
+  "name": "",
+  "city": ""
+}
+
+### US-01 · Name over 100 characters -> 400
+POST {{baseUrl}}/api/restaurants
+Content-Type: {{json}}
+
+{
+  "name": "This restaurant name is deliberately far too long to be accepted because the limit is one hundred chars",
+  "city": "Pune"
+}
+
+### US-02 · Browse all restaurants (default: sorted by name, page 1, 20 per page)
+GET {{baseUrl}}/api/restaurants
+
+### US-02 · Only open restaurants in Bengaluru (city match ignores case)
+GET {{baseUrl}}/api/restaurants?city=bengaluru&isOpen=true
+
+### US-02 · Newest first, 2 per page, page 2
+GET {{baseUrl}}/api/restaurants?sortBy=JoinedAt&sortDirection=Desc&pageSize=2&page=2
+
+### US-02 · Unsupported sort field -> 400
+GET {{baseUrl}}/api/restaurants?sortBy=rating
+
+### US-02 · Page size above 100 -> 400
+GET {{baseUrl}}/api/restaurants?pageSize=500
+
+### US-03 · View a restaurant (includes availableDishCount: 3 because one dish is off sale)
+GET {{baseUrl}}/api/restaurants/3
+
+### US-03 · Restaurant that does not exist -> 404 ProblemDetails
+GET {{baseUrl}}/api/restaurants/9999
+
+### US-04 · Open the new restaurant -> 204
+PATCH {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "isOpen": true
+}
+
+### US-04 · Missing isOpen -> 400 (never silently treated as "false")
+PATCH {{baseUrl}}/api/restaurants/1/status
+Content-Type: {{json}}
+
+{}
+
+### US-04 · Unknown restaurant -> 404
+PATCH {{baseUrl}}/api/restaurants/9999/status
+Content-Type: {{json}}
+
+{
+  "isOpen": false
+}
+
+### US-05 · Add a dish (available by default; isVegetarian is the Sprint 2 field) -> 201
+# @name newDish
+POST {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Misal Pav",
+  "description": "Spicy sprout curry with bread rolls",
+  "price": 110.50,
+  "category": "MainCourse",
+  "isVegetarian": true
+}
+
+### US-05 · Price 0 -> 400
+POST {{baseUrl}}/api/restaurants/1/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Free Lunch",
+  "price": 0,
+  "category": "MainCourse"
+}
+
+### US-05 · Price above 10,000 -> 400
+POST {{baseUrl}}/api/restaurants/1/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Gold Leaf Thali",
+  "price": 10000.01,
+  "category": "MainCourse"
+}
+
+### US-05 · More than 2 decimal places -> 400
+POST {{baseUrl}}/api/restaurants/1/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Odd Price Dosa",
+  "price": 99.999,
+  "category": "MainCourse"
+}
+
+### US-05 · Unknown category -> 400
+POST {{baseUrl}}/api/restaurants/1/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Mystery",
+  "price": 100,
+  "category": "Snack"
+}
+
+### US-05 · Restaurant that does not exist -> 404
+POST {{baseUrl}}/api/restaurants/9999/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Ghost Dish",
+  "price": 100,
+  "category": "Starter"
+}
+
+### US-05 · Fetch the dish just added (the Location of the 201)
+GET {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/dishes/{{newDish.response.body.$.id}}
+
+### US-06 · Edit a dish -> 204 (same rules as US-05)
+PUT {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/dishes/{{newDish.response.body.$.id}}
+Content-Type: {{json}}
+
+{
+  "name": "Puneri Misal Pav",
+  "description": "Extra spicy",
+  "price": 130,
+  "category": "MainCourse",
+  "isVegetarian": true
+}
+
+### US-06 · Invalid new price -> 400
+PUT {{baseUrl}}/api/restaurants/1/dishes/1
+Content-Type: {{json}}
+
+{
+  "name": "Masala Dosa",
+  "price": -5,
+  "category": "MainCourse"
+}
+
+### US-06 · Dish 5 belongs to restaurant 2, not 1 -> 404
+PUT {{baseUrl}}/api/restaurants/1/dishes/5
+Content-Type: {{json}}
+
+{
+  "name": "Butter Chicken",
+  "price": 380,
+  "category": "MainCourse"
+}
+
+### US-07 · Take a dish off sale -> 204
+PATCH {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/dishes/{{newDish.response.body.$.id}}/availability
+Content-Type: {{json}}
+
+{
+  "isAvailable": false
+}
+
+### US-07 · Put it back on sale -> 204
+PATCH {{baseUrl}}/api/restaurants/{{newRestaurant.response.body.$.id}}/dishes/{{newDish.response.body.$.id}}/availability
+Content-Type: {{json}}
+
+{
+  "isAvailable": true
+}
+
+### US-08 · Browse a menu (default: sorted by name)
+GET {{baseUrl}}/api/restaurants/2/dishes
+
+### US-08 · Main courses up to Rs 300, only available, cheapest first
+GET {{baseUrl}}/api/restaurants/2/dishes?category=MainCourse&maxPrice=300&availableOnly=true&sortBy=Price&sortDirection=Asc
+
+### US-08 · Paging: 2 dishes per page, page 2
+GET {{baseUrl}}/api/restaurants/2/dishes?pageSize=2&page=2
+
+### US-08 · Unsupported sort field -> 400
+GET {{baseUrl}}/api/restaurants/2/dishes?sortBy=calories
+
+### US-08 · Menu of a restaurant that does not exist -> 404
+GET {{baseUrl}}/api/restaurants/9999/dishes
+
+
+############################################################################
+### Sprint 1 · Part B: customers and orders
+############################################################################
+
+### US-09 · Sign up -> 201 (email stored lower-case)
+# @name newCustomer
+POST {{baseUrl}}/api/customers
+Content-Type: {{json}}
+
+{
+  "fullName": "Kiran Rao",
+  "email": "Kiran.Rao@Example.com",
+  "phone": "9000000001"
+}
+
+### US-09 · Same email in different case -> 409 Conflict
+POST {{baseUrl}}/api/customers
+Content-Type: {{json}}
+
+{
+  "fullName": "Someone Else",
+  "email": "KIRAN.RAO@example.COM",
+  "phone": "9000000002"
+}
+
+### US-09 · Invalid email, phone not 10 digits, missing name -> 400 (all three listed)
+POST {{baseUrl}}/api/customers
+Content-Type: {{json}}
+
+{
+  "fullName": "",
+  "email": "not-an-email",
+  "phone": "12345"
+}
+
+### US-10 · Place an order: 2 x Masala Dosa (120) + 2 x Filter Coffee (40) = 320 -> fee 40 -> total 360
+# @name newOrder
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": {{newCustomer.response.body.$.id}},
+  "restaurantId": 1,
+  "items": [
+    { "dishId": 1, "quantity": 2 },
+    { "dishId": 3, "quantity": 2 }
+  ]
+}
+
+### US-10 · Subtotal >= 500 -> free delivery: Butter Chicken 380 + Paneer Tikka 260 = 640
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 2,
+  "items": [
+    { "dishId": 5, "quantity": 1 },
+    { "dishId": 6, "quantity": 1 }
+  ]
+}
+
+### US-10 · No dishes -> 400
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "items": []
+}
+
+### US-10 · Quantity 11 -> 400
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "items": [ { "dishId": 1, "quantity": 11 } ]
+}
+
+### US-10 · Same dish twice -> 400 ("increase its quantity instead")
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "items": [
+    { "dishId": 1, "quantity": 1 },
+    { "dishId": 1, "quantity": 2 }
+  ]
+}
+
+### US-10 · Customer does not exist -> 404
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 9999,
+  "restaurantId": 1,
+  "items": [ { "dishId": 1, "quantity": 1 } ]
+}
+
+### US-10 · Restaurant does not exist -> 404
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 9999,
+  "items": [ { "dishId": 1, "quantity": 1 } ]
+}
+
+### US-10 · Restaurant is closed (Midnight Momos) -> 422 "is closed"
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 4,
+  "items": [ { "dishId": 14, "quantity": 1 } ]
+}
+
+### US-10 · Unavailable dish (11) + dish from another restaurant (1) -> 422 with problemDishes listing both
+POST {{baseUrl}}/api/orders
+Content-Type: {{json}}
+
+{
+  "customerId": 1,
+  "restaurantId": 3,
+  "items": [
+    { "dishId": 10, "quantity": 1 },
+    { "dishId": 11, "quantity": 1 },
+    { "dishId": 1, "quantity": 1 }
+  ]
+}
+
+### US-11 · View the order just placed (one SQL query, prices are the snapshot)
+GET {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}
+
+### US-11 · Order that does not exist -> 404
+GET {{baseUrl}}/api/orders/9999
+
+### US-06 AC2 check · Raise Masala Dosa's price, then view the order again: it still shows 120
+PUT {{baseUrl}}/api/restaurants/1/dishes/1
+Content-Type: {{json}}
+
+{
+  "name": "Masala Dosa",
+  "description": "Crispy rice crepe with spiced potato filling",
+  "price": 150,
+  "category": "MainCourse",
+  "isVegetarian": true
+}
+
+###
+GET {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}
+
+### US-12 · Asha's order history, newest first
+GET {{baseUrl}}/api/customers/1/orders
+
+### US-12 · Only delivered orders
+GET {{baseUrl}}/api/customers/2/orders?status=Delivered
+
+### US-12 · No matching orders -> 200 with an empty list (not an error)
+GET {{baseUrl}}/api/customers/3/orders?status=Placed
+
+### US-12 · Customer that does not exist -> 404
+GET {{baseUrl}}/api/customers/9999/orders
+
+### US-13 · Skip a step (Placed -> OutForDelivery) -> 409
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "OutForDelivery"
+}
+
+### US-13 · Placed -> Preparing -> 204
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "Preparing"
+}
+
+### US-14 · Cancel after preparation started -> 409 explaining why
+POST {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/cancel
+Content-Type: {{json}}
+
+{
+  "reason": "Too late, I know"
+}
+
+### US-13 · Going backwards (Preparing -> Placed) -> 409
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "Placed"
+}
+
+### US-13 · Preparing -> OutForDelivery -> 204
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "OutForDelivery"
+}
+
+### US-13 · OutForDelivery -> Delivered -> 204
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "Delivered"
+}
+
+### US-13 · A delivered order cannot change any more -> 409
+PATCH {{baseUrl}}/api/orders/{{newOrder.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{
+  "status": "Preparing"
+}
+
+### US-13 · Unknown status value -> 400
+PATCH {{baseUrl}}/api/orders/4/status
+Content-Type: {{json}}
+
+{
+  "status": "Teleported"
+}
+
+### US-14 · Cancel an order that does not exist -> 404
+POST {{baseUrl}}/api/orders/9999/cancel
+Content-Type: {{json}}
+
+{
+  "reason": "Changed my mind"
+}
+
+
+############################################################################
+### Sprint 2: changes after release
+############################################################################
+
+### US-15 · Vegetarian dishes only, in Dilli Darbar's menu
+GET {{baseUrl}}/api/restaurants/2/dishes?vegetarianOnly=true
+
+### US-15 · Add a non-vegetarian dish (isVegetarian left out -> false)
+POST {{baseUrl}}/api/restaurants/2/dishes
+Content-Type: {{json}}
+
+{
+  "name": "Chicken Seekh Kebab",
+  "price": 320,
+  "category": "Starter"
+}
+
+### US-16 · Cancel order 4 (Placed) WITHOUT a reason -> 400
+POST {{baseUrl}}/api/orders/4/cancel
+Content-Type: {{json}}
+
+{}
+
+### US-16 · Reason longer than 250 characters -> 400
+POST {{baseUrl}}/api/orders/4/cancel
+Content-Type: {{json}}
+
+{
+  "reason": "This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long. This reason is far too long."
+}
+
+### US-14 + US-16 · Cancel order 4 with a reason -> 204
+POST {{baseUrl}}/api/orders/4/cancel
+Content-Type: {{json}}
+
+{
+  "reason": "Plans changed, will order later"
+}
+
+### US-16 · Order details now show the reason and cancellation time
+GET {{baseUrl}}/api/orders/4
+
+### US-14 · Cancelling it again -> 409 (already Cancelled)
+POST {{baseUrl}}/api/orders/4/cancel
+Content-Type: {{json}}
+
+{
+  "reason": "Once more"
+}
