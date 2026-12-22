@@ -80,6 +80,16 @@ public sealed class OrderPlacementTests(QuickBiteApiFactory factory) : Integrati
     }
 
     [Fact]
+    public async Task Place_NullItem_Returns400NotServerError() // US-10 AC2: malformed body is the client's fault
+    {
+        HttpResponseMessage response = await Api.PostAsync("/api/orders",
+            new { customerId = 1, restaurantId = 1, items = new object?[] { null } });
+
+        JsonElement problem = await response.ProblemAsync(HttpStatusCode.BadRequest);
+        Assert.Contains("empty items are not allowed", problem.GetProperty("errors").GetProperty("Items")[0].GetString());
+    }
+
+    [Fact]
     public async Task Place_SameDishTwice_Returns400TellingToIncreaseQuantity() // US-10 AC3
     {
         HttpResponseMessage response = await Api.PlaceOrderAsync(1, 1, (5, 1), (5, 2));
