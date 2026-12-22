@@ -1,0 +1,28 @@
+# PostgreSQL for the QuickBite API (local development only).
+#
+#   docker compose up -d --wait     start it and wait until it is healthy
+#   docker compose down             stop it - data is KEPT in the named volume
+#   docker compose down -v          stop it AND delete the data (fresh database next time)
+#
+# Port 5432 already taken? Change the left number (e.g. "5433:5432") and the Port in
+# src/QuickBite.Api/appsettings.Development.json.
+services:
+  postgres:
+    image: postgres:17
+    container_name: quickbite-postgres
+    environment:
+      POSTGRES_USER: quickbite
+      POSTGRES_PASSWORD: quickbite_dev   # throwaway local-only password; real secrets never go in git
+      POSTGRES_DB: quickbite
+    ports:
+      - "5432:5432"
+    volumes:
+      - quickbite-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickbite -d quickbite"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  quickbite-data:

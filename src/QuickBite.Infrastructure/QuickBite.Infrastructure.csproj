@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Talks to the outside world: PostgreSQL through EF Core. Implements the Application ports. -->
+  <ItemGroup>
+    <ProjectReference Include="..\QuickBite.Application\QuickBite.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+</Project>
