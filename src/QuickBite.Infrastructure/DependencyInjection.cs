@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Application.Common;
+using QuickBite.Application.Customers;
+using QuickBite.Application.Orders;
 using QuickBite.Application.Menu;
 using QuickBite.Application.Restaurants;
 using QuickBite.Domain.Common;
@@ -34,6 +36,8 @@ public static class DependencyInjection
         // Read side: projection queries straight into DTOs.
         services.AddScoped<IRestaurantQueries, RestaurantQueries>();
         services.AddScoped<IMenuQueries, MenuQueries>();
+        services.AddScoped<ICustomerQueries, CustomerQueries>();
+        services.AddScoped<IOrderQueries, OrderQueries>();
 
         return services;
     }
