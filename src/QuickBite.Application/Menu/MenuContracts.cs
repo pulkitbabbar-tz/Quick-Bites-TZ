@@ -22,6 +22,9 @@ public sealed record DishDetailsRequest
     /// <summary>Starter, MainCourse, Dessert or Beverage.</summary>
     [Required, EnumDataType(typeof(DishCategory))]
     public DishCategory? Category { get; init; }
+
+    /// <summary>US-15: mark the dish as vegetarian. Optional; leaving it out means "not vegetarian".</summary>
+    public bool IsVegetarian { get; init; }
 }
 
 /// <summary>US-07 request: { "isAvailable": false }.</summary>
@@ -38,7 +41,8 @@ public sealed record DishResponse(
     string? Description,
     decimal Price,
     DishCategory Category,
-    bool IsAvailable);
+    bool IsAvailable,
+    bool IsVegetarian);
 
 public enum MenuSortField
 {
@@ -46,7 +50,7 @@ public enum MenuSortField
     Price
 }
 
-/// <summary>US-08 query string: ?category=Dessert&amp;maxPrice=200&amp;availableOnly=true&amp;sortBy=Price&amp;sortDirection=Asc</summary>
+/// <summary>US-08 query string: ?category=Dessert&amp;maxPrice=200&amp;availableOnly=true&amp;vegetarianOnly=true&amp;sortBy=Price&amp;sortDirection=Asc</summary>
 public sealed record MenuQuery : PageRequest
 {
     [EnumDataType(typeof(DishCategory))]
@@ -56,6 +60,9 @@ public sealed record MenuQuery : PageRequest
     public decimal? MaxPrice { get; init; }
 
     public bool AvailableOnly { get; init; }
+
+    /// <summary>US-15 AC3: only vegetarian dishes.</summary>
+    public bool VegetarianOnly { get; init; }
 
     /// <summary>Price or Name. Anything else is rejected with 400 (US-08 AC2).</summary>
     [EnumDataType(typeof(MenuSortField))]

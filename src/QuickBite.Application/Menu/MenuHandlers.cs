@@ -14,7 +14,8 @@ public sealed class AddDishHandler(IRestaurantRepository restaurants, IDishRepos
             throw new NotFoundException("Restaurant", restaurantId); // US-05 AC4
         }
 
-        Dish dish = Dish.Create(restaurantId, request.Name, request.Description, request.Price!.Value, request.Category!.Value);
+        Dish dish = Dish.Create(restaurantId, request.Name, request.Description, request.Price!.Value, request.Category!.Value,
+            request.IsVegetarian);
         dishes.Add(dish);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return dish.ToResponse();
@@ -29,7 +30,7 @@ public sealed class UpdateDishHandler(IDishRepository dishes, IUnitOfWork unitOf
         Dish dish = await dishes.GetAsync(restaurantId, dishId, cancellationToken)
             ?? throw new NotFoundException("Dish", dishId);
 
-        dish.Update(request.Name, request.Description, request.Price!.Value, request.Category!.Value);
+        dish.Update(request.Name, request.Description, request.Price!.Value, request.Category!.Value, request.IsVegetarian);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }
@@ -50,5 +51,5 @@ public sealed class SetDishAvailabilityHandler(IDishRepository dishes, IUnitOfWo
 internal static class DishMapping
 {
     public static DishResponse ToResponse(this Dish dish) =>
-        new(dish.Id, dish.RestaurantId, dish.Name, dish.Description, dish.Price, dish.Category, dish.IsAvailable);
+        new(dish.Id, dish.RestaurantId, dish.Name, dish.Description, dish.Price, dish.Category, dish.IsAvailable, dish.IsVegetarian);
 }

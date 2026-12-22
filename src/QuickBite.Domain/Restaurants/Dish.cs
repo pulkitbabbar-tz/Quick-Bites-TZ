@@ -32,11 +32,15 @@ public sealed class Dish : Entity
     public DishCategory Category { get; private set; }
     public bool IsAvailable { get; private set; }
 
+    /// <summary>US-15 (Sprint 2). Dishes that existed before Sprint 2 are treated as not vegetarian.</summary>
+    public bool IsVegetarian { get; private set; }
+
     /// <summary>US-05: add a dish to a restaurant's menu.</summary>
-    public static Dish Create(int restaurantId, string name, string? description, decimal price, DishCategory category)
+    public static Dish Create(int restaurantId, string name, string? description, decimal price, DishCategory category,
+        bool isVegetarian = false)
     {
         Dish dish = new(restaurantId);
-        dish.ApplyDetails(name, description, price, category); // validates everything before the dish is returned
+        dish.ApplyDetails(name, description, price, category, isVegetarian); // validates everything before the dish is returned
         return dish;
     }
 
@@ -44,13 +48,13 @@ public sealed class Dish : Entity
     /// US-06: edit a dish. The same rules as US-05 apply (AC1).
     /// Orders already placed keep their own copy of name and price, so they are unaffected (AC2).
     /// </summary>
-    public void Update(string name, string? description, decimal price, DishCategory category)
-        => ApplyDetails(name, description, price, category);
+    public void Update(string name, string? description, decimal price, DishCategory category, bool isVegetarian = false)
+        => ApplyDetails(name, description, price, category, isVegetarian);
 
     /// <summary>US-07: take a dish off sale (false) or put it back on sale (true).</summary>
     public void SetAvailability(bool isAvailable) => IsAvailable = isAvailable;
 
-    private void ApplyDetails(string name, string? description, decimal price, DishCategory category)
+    private void ApplyDetails(string name, string? description, decimal price, DishCategory category, bool isVegetarian)
     {
         if (price <= (decimal)MinPriceExclusive || price > (decimal)MaxPrice)
         {
@@ -71,5 +75,6 @@ public sealed class Dish : Entity
         Description = Guard.OptionalText(description, "Dish description", DescriptionMaxLength);
         Price = price;
         Category = category;
+        IsVegetarian = isVegetarian;
     }
 }

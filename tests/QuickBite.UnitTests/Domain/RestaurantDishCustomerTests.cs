@@ -112,3 +112,24 @@ public sealed class CustomerTests
         Assert.Throws<DomainValidationException>(() => Customer.Register("Asha", email, "9876543210", TestData.Now));
     }
 }
+
+public sealed class VegetarianDishTests // US-15
+{
+    [Fact]
+    public void Create_WithoutVegetarianFlag_IsNotVegetarian()
+    {
+        Dish dish = Dish.Create(1, "Chicken Curry", null, 300m, DishCategory.MainCourse);
+
+        Assert.False(dish.IsVegetarian);
+    }
+
+    [Fact]
+    public void Create_And_Update_CanSetVegetarianFlag()
+    {
+        Dish dish = Dish.Create(1, "Paneer Tikka", null, 260m, DishCategory.Starter, isVegetarian: true);
+        Assert.True(dish.IsVegetarian);
+
+        dish.Update("Paneer Tikka", null, 260m, DishCategory.Starter, isVegetarian: false);
+        Assert.False(dish.IsVegetarian);
+    }
+}

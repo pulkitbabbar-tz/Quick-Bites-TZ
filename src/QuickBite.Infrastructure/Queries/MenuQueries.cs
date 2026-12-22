@@ -46,6 +46,11 @@ internal sealed class MenuQueries(QuickBiteDbContext db) : IMenuQueries
             dishes = dishes.Where(d => d.IsAvailable);
         }
 
+        if (query.VegetarianOnly)
+        {
+            dishes = dishes.Where(d => d.IsVegetarian); // US-15 AC3
+        }
+
         // US-08 AC2: sort by price or name, with Id as the tie-breaker for stable paging.
         bool descending = query.SortDirection == SortDirection.Desc;
         dishes = query.SortBy switch
@@ -63,5 +68,5 @@ internal sealed class MenuQueries(QuickBiteDbContext db) : IMenuQueries
 
     // An expression (not a compiled method), so EF can translate it into the SELECT column list.
     private static readonly System.Linq.Expressions.Expression<Func<Dish, DishResponse>> ToResponse =
-        d => new DishResponse(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable);
+        d => new DishResponse(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable, d.IsVegetarian);
 }

@@ -32,25 +32,25 @@ public static class DbSeeder
         await db.SaveChangesAsync(cancellationToken); // restaurants need ids before dishes can point to them
 
         // Menus (every category, one dish off sale)
-        Dish masalaDosa = Dish.Create(spiceRoute.Id, "Masala Dosa", "Crispy rice crepe with spiced potato filling", 120m, DishCategory.MainCourse);
-        Dish idliSambar = Dish.Create(spiceRoute.Id, "Idli Sambar", "Steamed rice cakes with lentil stew", 80m, DishCategory.Starter);
-        Dish filterCoffee = Dish.Create(spiceRoute.Id, "Filter Coffee", null, 40m, DishCategory.Beverage);
-        Dish payasam = Dish.Create(spiceRoute.Id, "Payasam", "Rice and jaggery pudding", 90m, DishCategory.Dessert);
+        Dish masalaDosa = Dish.Create(spiceRoute.Id, "Masala Dosa", "Crispy rice crepe with spiced potato filling", 120m, DishCategory.MainCourse, isVegetarian: true);
+        Dish idliSambar = Dish.Create(spiceRoute.Id, "Idli Sambar", "Steamed rice cakes with lentil stew", 80m, DishCategory.Starter, isVegetarian: true);
+        Dish filterCoffee = Dish.Create(spiceRoute.Id, "Filter Coffee", null, 40m, DishCategory.Beverage, isVegetarian: true);
+        Dish payasam = Dish.Create(spiceRoute.Id, "Payasam", "Rice and jaggery pudding", 90m, DishCategory.Dessert, isVegetarian: true);
 
         Dish butterChicken = Dish.Create(dilliDarbar.Id, "Butter Chicken", "Chicken in a creamy tomato gravy", 380m, DishCategory.MainCourse);
-        Dish paneerTikka = Dish.Create(dilliDarbar.Id, "Paneer Tikka", "Char-grilled cottage cheese", 260m, DishCategory.Starter);
-        Dish garlicNaan = Dish.Create(dilliDarbar.Id, "Garlic Naan", null, 60m, DishCategory.MainCourse);
-        Dish gulabJamun = Dish.Create(dilliDarbar.Id, "Gulab Jamun", "Two pieces, served warm", 99.50m, DishCategory.Dessert);
-        Dish sweetLassi = Dish.Create(dilliDarbar.Id, "Sweet Lassi", null, 75m, DishCategory.Beverage);
+        Dish paneerTikka = Dish.Create(dilliDarbar.Id, "Paneer Tikka", "Char-grilled cottage cheese", 260m, DishCategory.Starter, isVegetarian: true);
+        Dish garlicNaan = Dish.Create(dilliDarbar.Id, "Garlic Naan", null, 60m, DishCategory.MainCourse, isVegetarian: true);
+        Dish gulabJamun = Dish.Create(dilliDarbar.Id, "Gulab Jamun", "Two pieces, served warm", 99.50m, DishCategory.Dessert, isVegetarian: true);
+        Dish sweetLassi = Dish.Create(dilliDarbar.Id, "Sweet Lassi", null, 75m, DishCategory.Beverage, isVegetarian: true);
 
         Dish fishCurry = Dish.Create(coastalCurry.Id, "Goan Fish Curry", "Kingfish in coconut gravy", 420m, DishCategory.MainCourse);
         Dish prawnFry = Dish.Create(coastalCurry.Id, "Prawn Rava Fry", null, 450m, DishCategory.Starter);
-        Dish solKadhi = Dish.Create(coastalCurry.Id, "Sol Kadhi", "Kokum and coconut milk drink", 70m, DishCategory.Beverage);
+        Dish solKadhi = Dish.Create(coastalCurry.Id, "Sol Kadhi", "Kokum and coconut milk drink", 70m, DishCategory.Beverage, isVegetarian: true);
         Dish bebinca = Dish.Create(coastalCurry.Id, "Bebinca", "Layered Goan dessert", 150m, DishCategory.Dessert);
 
-        Dish vegMomos = Dish.Create(midnightMomos.Id, "Veg Steamed Momos", "Eight pieces with chilli chutney", 140m, DishCategory.Starter);
+        Dish vegMomos = Dish.Create(midnightMomos.Id, "Veg Steamed Momos", "Eight pieces with chilli chutney", 140m, DishCategory.Starter, isVegetarian: true);
         Dish chickenThukpa = Dish.Create(midnightMomos.Id, "Chicken Thukpa", "Tibetan noodle soup", 220m, DishCategory.MainCourse);
-        Dish lemonIcedTea = Dish.Create(midnightMomos.Id, "Lemon Iced Tea", null, 90m, DishCategory.Beverage);
+        Dish lemonIcedTea = Dish.Create(midnightMomos.Id, "Lemon Iced Tea", null, 90m, DishCategory.Beverage, isVegetarian: true);
 
         prawnFry.SetAvailability(false); // sold out today: shows up in the menu but cannot be ordered
 
